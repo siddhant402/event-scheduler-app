@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSync Pro - Event Scheduling Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231976d2'><path d='M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'/></svg>">
+</head>
+<body>
+    <!-- Authentication Modal -->
+    <div id="authModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="auth-header">
+                <h2 id="authTitle">Welcome to EventSync Pro</h2>
+                <button class="modal-close" onclick="closeModal('authModal')">&times;</button>
+            </div>
+            <div class="auth-body">
+                <div id="loginForm" class="auth-form">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="loginUsername">Username</label>
+                            <input type="text" id="loginUsername" class="form-control" required value="john.doe">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" class="form-control" required value="demo123">
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--full-width">Sign In</button>
+                    </form>
+                    <div class="auth-switch">
+                        <p>Don't have an account? <a href="#" onclick="showRegister()">Sign Up</a></p>
+                        <p><a href="#" onclick="showForgotPassword()">Forgot Password?</a></p>
+                        <div class="demo-credentials">
+                            <small>Demo Credentials:<br>
+                            User: john.doe / demo123<br>
+                            Admin: admin / admin123</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="registerForm" class="auth-form hidden">
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="regFirstName">First Name</label>
+                            <input type="text" id="regFirstName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="regLastName">Last Name</label>
+                            <input type="text" id="regLastName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="regEmail">Email</label>
+                            <input type="email" id="regEmail" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="regUsername">Username</label>
+                            <input type="text" id="regUsername" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="regPassword">Password</label>
+                            <input type="password" id="regPassword" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--full-width">Sign Up</button>
+                    </form>
+                    <div class="auth-switch">
+                        <p>Already have an account? <a href="#" onclick="showLogin()">Sign In</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="hidden">
+        <!-- Navigation Header -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>EventSync Pro</h1>
+            </div>
+            <div class="navbar-menu">
+                <button class="nav-btn active" data-view="dashboard" onclick="showView('dashboard')">Dashboard</button>
+                <button class="nav-btn" data-view="calendar" onclick="showView('calendar')">Calendar</button>
+                <button class="nav-btn" data-view="events" onclick="showView('events')">Events</button>
+                <button class="nav-btn" data-view="settings" onclick="showView('settings')">Settings</button>
+                <div id="adminNavBtn" class="hidden">
+                    <button class="nav-btn" data-view="admin" onclick="showView('admin')">Admin</button>
+                </div>
+            </div>
+            <div class="navbar-user">
+                <div class="user-menu">
+                    <img id="userAvatar" src="" alt="User Avatar" class="user-avatar">
+                    <span id="userName">User</span>
+                    <div class="user-dropdown">
+                        <button onclick="showView('profile')">Profile</button>
+                        <button onclick="logout()">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="view-container">
+            <div class="dashboard-header">
+                <h2>Dashboard</h2>
+                <button class="btn btn--primary" onclick="openEventModal()">+ New Event</button>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Today's Schedule</h3>
+                    <div id="todayEvents" class="event-list"></div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Upcoming Events</h3>
+                    <div id="upcomingEvents" class="event-list"></div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Quick Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" id="totalEvents">0</span>
+                            <span class="stat-label">Total Events</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="thisWeekEvents">0</span>
+                            <span class="stat-label">This Week</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="pendingInvites">0</span>
+                            <span class="stat-label">Pending</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>Recent Activity</h3>
+                    <div id="recentActivity" class="activity-feed"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div id="calendarView" class="view-container hidden">
+            <div class="calendar-header">
+                <div class="calendar-nav">
+                    <button class="btn btn--outline" onclick="previousPeriod()">‹</button>
+                    <button class="btn btn--outline" onclick="nextPeriod()">›</button>
+                    <button class="btn btn--secondary" onclick="goToToday()">Today</button>
+                    <h2 id="calendarTitle">August 2025</h2>
+                </div>
+                
+                <div class="calendar-controls">
+                    <div class="view-selector">
+                        <button class="view-btn active" data-view="month" onclick="setCalendarView('month')">Month</button>
+                        <button class="view-btn" data-view="week" onclick="setCalendarView('week')">Week</button>
+                        <button class="view-btn" data-view="day" onclick="setCalendarView('day')">Day</button>
+                        <button class="view-btn" data-view="agenda" onclick="setCalendarView('agenda')">Agenda</button>
+                    </div>
+                    <button class="btn btn--primary" onclick="openEventModal()">+ New Event</button>
+                </div>
+            </div>
+            
+            <div class="calendar-sidebar">
+                <div class="calendar-filters">
+                    <h4>My Calendars</h4>
+                    <div id="calendarList" class="calendar-list"></div>
+                </div>
+            </div>
+            
+            <div class="calendar-main">
+                <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+        </div>
+
+        <!-- Events View -->
+        <div id="eventsView" class="view-container hidden">
+            <div class="events-header">
+                <h2>All Events</h2>
+                <div class="events-controls">
+                    <input type="search" id="eventSearch" class="form-control" placeholder="Search events...">
+                    <select id="eventFilter" class="form-control">
+                        <option value="">All Events</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="past">Past</option>
+                        <option value="today">Today</option>
+                    </select>
+                    <button class="btn btn--primary" onclick="openEventModal()">+ New Event</button>
+                </div>
+            </div>
+            
+            <div id="eventsList" class="events-list"></div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settingsView" class="view-container hidden">
+            <div class="settings-header">
+                <h2>Settings</h2>
+            </div>
+            
+            <div class="settings-grid">
+                <div class="settings-card">
+                    <h3>General</h3>
+                    <div class="form-group">
+                        <label class="form-label" for="themeSelect">Theme</label>
+                        <select id="themeSelect" class="form-control" onchange="updateTheme()">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="auto">Auto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="timezoneSelect">Time Zone</label>
+                        <select id="timezoneSelect" class="form-control">
+                            <option value="UTC">UTC</option>
+                            <option value="America/New_York">Eastern Time</option>
+                            <option value="Europe/London">London</option>
+                            <option value="Asia/Tokyo">Tokyo</option>
+                            <option value="Australia/Sydney">Sydney</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="defaultView">Default Calendar View</label>
+                        <select id="defaultView" class="form-control">
+                            <option value="month">Month</option>
+                            <option value="week">Week</option>
+                            <option value="day">Day</option>
+                            <option value="agenda">Agenda</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-card">
+                    <h3>Notifications</h3>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="emailNotifications"> Email Notifications
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="pushNotifications"> Push Notifications
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="smsNotifications"> SMS Notifications
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-actions">
+                <button class="btn btn--primary" onclick="saveSettings()">Save Settings</button>
+                <button class="btn btn--secondary" onclick="resetSettings()">Reset to Default</button>
+            </div>
+        </div>
+
+        <!-- Admin View -->
+        <div id="adminView" class="view-container hidden">
+            <div class="admin-header">
+                <h2>Admin Panel</h2>
+            </div>
+            
+            <div class="admin-grid">
+                <div class="admin-card">
+                    <h3>System Statistics</h3>
+                    <div class="admin-stats">
+                        <div class="admin-stat">
+                            <span class="stat-value" id="totalUsers">0</span>
+                            <span class="stat-label">Total Users</span>
+                        </div>
+                        <div class="admin-stat">
+                            <span class="stat-value" id="totalSystemEvents">0</span>
+                            <span class="stat-label">Total Events</span>
+                        </div>
+                        <div class="admin-stat">
+                            <span class="stat-value" id="activeUsers">0</span>
+                            <span class="stat-label">Active Users</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-card">
+                    <h3>User Management</h3>
+                    <div id="usersList" class="admin-users-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div id="eventModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="eventModalTitle">New Event</h3>
+                <button class="modal-close" onclick="closeEventModal()">&times;</button>
+            </div>
+            
+            <form id="eventForm" onsubmit="saveEvent(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="eventTitle">Title *</label>
+                        <input type="text" id="eventTitle" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="eventDescription">Description</label>
+                        <textarea id="eventDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="eventStartDate">Start Date *</label>
+                            <input type="datetime-local" id="eventStartDate" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="eventEndDate">End Date *</label>
+                            <input type="datetime-local" id="eventEndDate" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="eventAllDay"> All Day Event
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="eventLocation">Location</label>
+                        <input type="text" id="eventLocation" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="eventCalendar">Calendar</label>
+                        <select id="eventCalendar" class="form-control"></select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="eventVisibility">Privacy</label>
+                        <select id="eventVisibility" class="form-control">
+                            <option value="public">Public</option>
+                            <option value="private">Private</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn--secondary" onclick="closeEventModal()">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Save Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

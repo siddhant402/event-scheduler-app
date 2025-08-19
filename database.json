@@ -1,0 +1,60 @@
+{
+  "events": [
+    {
+      "id": "1",
+      "title": "Team Meeting",
+      "description": "Weekly team sync-up",
+      "start": "2025-08-19T10:00:00.000Z",
+      "end": "2025-08-19T11:30:00.000Z",
+      "type": "meeting",
+      "userId": "user-1"
+    },
+    {
+      "id": "nss87exvh",
+      "title": "genAI",
+      "description": "work meeting",
+      "start": "2025-08-19T09:35:19.203Z",
+      "end": "2025-08-19T09:35:19.203Z",
+      "type": "meeting",
+      "userId": "user-1"
+    },
+    {
+      "id": "jwzotcif9",
+      "title": "NEW",
+      "description": "trial",
+      "start": "2025-08-19T11:30:56.227Z",
+      "end": "2025-08-19T12:30:56.227Z",
+      "type": "meeting",
+      "userId": "user-1"
+    },
+    {
+      "id": "lbzbc70xs",
+      "title": "gen ai meeting",
+      "description": "weekly check",
+      "start": "2025-08-20T10:00:38.000Z",
+      "end": "2025-08-20T11:00:38.000Z",
+      "type": "meeting",
+      "userId": "demo-user-1"
+    }
+  ],
+  "users": [
+    {
+      "id": "user-1",
+      "username": "john.doe",
+      "email": "john.doe@example.com",
+      "firstName": "John",
+      "lastName": "Doe",
+      "role": "USER",
+      "settings": {
+        "theme": "light",
+        "notifications": {
+          "email": true,
+          "push": true,
+          "sms": false
+        },
+        "calendarView": "month",
+        "timeZone": "UTC"
+      }
+    }
+  ]
+}
